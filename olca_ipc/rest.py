@@ -424,11 +424,13 @@ class RestResult(ProtoResult):
 
     @override
     def get_normalized_impacts(self) -> list[o.ImpactValue]:
-        return self._get_each("normalized-impacts", o.ImpactValue.from_dict)
+        return self._get_each(
+            "total-impacts/normalized", o.ImpactValue.from_dict
+        )
 
     @override
     def get_weighted_impacts(self) -> list[o.ImpactValue]:
-        return self._get_each("weighted-impacts", o.ImpactValue.from_dict)
+        return self._get_each("total-impacts/weighted", o.ImpactValue.from_dict)
 
     @override
     def get_impact_contributions_of(
