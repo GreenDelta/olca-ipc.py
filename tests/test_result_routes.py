@@ -3,6 +3,7 @@ from unittest import mock
 
 import olca_schema as o
 
+from olca_ipc.ipc import Client, Result
 from olca_ipc.rest import RestClient, RestResult
 
 _URL = "http://localhost:8080/"
@@ -12,6 +13,11 @@ _IMPACT = {
     "impactCategory": {"@type": "ImpactCategory", "@id": "gwp"},
     "amount": 42.0,
 }
+
+_TECH_FLOW = o.TechFlow(
+    provider=o.Ref(ref_type=o.RefType.Process, id="p"),
+    flow=o.Ref(ref_type=o.RefType.Flow, id="f"),
+)
 
 
 class RestResultRouteTest(unittest.TestCase):
@@ -36,6 +42,24 @@ class RestResultRouteTest(unittest.TestCase):
                     f"{_URL}result/r1/{route}", req.call_args.args[0]
                 )
                 self.assertEqual([42.0], [v.amount for v in values])
+
+
+class IpcResultRouteTest(unittest.TestCase):
+    """Checks the result routes of the JSON-RPC client; needs no server."""
+
+    def setUp(self):
+        client = Client()
+        self.rpc_call = self.enterContext(mock.patch.object(Client, "rpc_call"))
+        self.result = Result(uid="r1", client=client, error=None)
+
+    def test_impact_intensities_of(self):
+        self.rpc_call.return_value = ([_IMPACT], None)
+        values = self.result.get_impact_intensities_of(_TECH_FLOW)
+        self.rpc_call.assert_called_once_with(
+            "result/impact-intensities-of",
+            {"@id": "r1", "techFlow": _TECH_FLOW.to_dict()},
+        )
+        self.assertEqual([42.0], [v.amount for v in values])
 
 
 if __name__ == "__main__":
