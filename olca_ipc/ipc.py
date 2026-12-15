@@ -611,9 +611,9 @@ class Result(ProtoResult):
         self, tech_flow: o.TechFlow
     ) -> list[o.ImpactValue]:
         args = {"@id": self.uid, "techFlow": tech_flow.to_dict()}
-        (r, err) = self.client.rpc_call("result/total-impacts-of-one", args)
+        (r, err) = self.client.rpc_call("result/impact-intensities-of", args)
         if err:
-            log.error("request total-impacts-of-one failed: %s", err)
+            log.error("request impact-intensities-of failed: %s", err)
             return []
         return [o.ImpactValue.from_dict(d) for d in r]
 
