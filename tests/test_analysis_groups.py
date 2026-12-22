@@ -59,6 +59,10 @@ class AnalysisGroupsTest(unittest.TestCase):
         result = client.calculate(setup)
         result.wait_until_ready()
 
+        # P and Q form a loop: 1 p requires 1 q, and 1 q requires 0.5 p, so that
+        # both processes need to run 2 times. Each process is in its own group;
+        # thus, the group results are the direct contributions of the processes.
+
         # get & check the analysis group results of an intervention flow
         e_groups: dict[str, float] = reduce(
             lambda d, v: d | {v.group: v.amount},
@@ -67,8 +71,8 @@ class AnalysisGroupsTest(unittest.TestCase):
             ),
             {},
         )
-        self.assertAlmostEqual(2.0, e_groups["Top"])
-        self.assertAlmostEqual(10.0, e_groups["Sub"])
+        self.assertAlmostEqual(4.0, e_groups["Top"])
+        self.assertAlmostEqual(8.0, e_groups["Sub"])
 
         # get & check the analysis group results of an impact category
         i_groups: dict[str, float] = reduce(
@@ -76,8 +80,8 @@ class AnalysisGroupsTest(unittest.TestCase):
             result.get_grouped_impact_results_of(I.to_ref()),
             {},
         )
-        self.assertAlmostEqual(4.0, i_groups["Top"])
-        self.assertAlmostEqual(20.0, i_groups["Sub"])
+        self.assertAlmostEqual(8.0, i_groups["Top"])
+        self.assertAlmostEqual(16.0, i_groups["Sub"])
 
         # get & check the analysis group results for costs
         c_groups: dict[str, float] = reduce(
@@ -85,8 +89,8 @@ class AnalysisGroupsTest(unittest.TestCase):
             result.get_grouped_cost_results(),
             {},
         )
-        self.assertAlmostEqual(2.0, c_groups["Top"])
-        self.assertAlmostEqual(6.0, c_groups["Sub"])
+        self.assertAlmostEqual(4.0, c_groups["Top"])
+        self.assertAlmostEqual(4.0, c_groups["Sub"])
 
         # clean up
         result.dispose()
